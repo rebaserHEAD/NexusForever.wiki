@@ -1,17 +1,28 @@
 **[Home](Home)**
 
-**Getting started**
+**Guides**
 
 - [Running it locally](Running-it-locally)
-- [Web console](Web-console)
+- [Using the web console](Using-the-web-console)
+- [Verifying a feature](Verifying-a-feature)
+- [Taking a change upstream](Taking-a-change-upstream)
+- [Syncing with upstream](Syncing-with-upstream)
 
-**How we work**
+**Explanation**
 
 - [Branches and workflow](Branches-and-workflow)
-- [How we verify a feature](How-we-verify-a-feature)
+- [Galactic Archive](Galactic-Archive)
+- [Account entitlements](Account-entitlements)
+
+**Reference**
+
+- [Web console](Web-console)
+- [Galactic Archive messages and storage](Galactic-Archive-messages-and-storage)
+
+**Design**
+
 - [Roadmap](Roadmap)
 
-**Features**
+**About this wiki**
 
-- [Account entitlements](Account-entitlements)
-- [Galactic Archive](Galactic-Archive)
+- [Documentation standards](Documentation-standards)
