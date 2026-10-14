@@ -1,6 +1,23 @@
-This page takes you from a fresh clone to a character standing in the world, all on one Windows machine. It uses the Aspire host that ships with the solution, which starts MySQL and RabbitMQ in Docker containers and then all nine server processes for you.
+**Status:** committed\
+**Verified:** 2026-10-14 against `stable` @ `a4e75b18` and a local start on Windows 11
+
+This guide takes you from a fresh clone to a character standing in the world, all on one Windows machine.
 
 > **Important:** Run the server from `stable`, or from a branch that carries the loopback change. Upstream's Aspire host binds the three game listeners to every network interface, and the world server's web console has no login. See [Keep it on your machine](#keep-it-on-your-machine).
+
+## What you'll have
+
+All nine server processes running on your machine, with MySQL and RabbitMQ in Docker, an account that can use GM commands, and the 16042 client logged in to it.
+
+## How it works
+
+The solution ships an Aspire host that does the orchestration. When it starts, it:
+
+1. Starts MySQL, RabbitMQ and phpMyAdmin in Docker containers. MySQL keeps its data in a Docker volume named `mysql-data`, which survives restarts.
+2. Runs a migration step that creates seven databases, applies every migration, and imports the world database's `.sql` files.
+3. Starts the nine servers, handing each its network, database and broker settings as environment variables.
+
+The client opens exactly three connections, in order: STS, then Auth, then World. Everything else talks over the broker. The ports are under [Quick reference](#quick-reference).
 
 ## What you need
 
@@ -13,7 +30,7 @@ This page takes you from a fresh clone to a character standing in the world, all
 
 Upstream's [server setup guide](https://www.emulator.ws/installation/server-guide) covers a native install without Docker. If you go that way, note this branch needs ten config files where the guide lists seven.
 
-## 1. Build
+## Build
 
 Clone the fork, switch to `stable` and build the solution:
 
@@ -26,7 +43,7 @@ dotnet build Source\NexusForever.slnx
 
 Keep the Debug build while you work. It's the only build that checks each game table model against the file it reads, so a layout mistake shows up at start-up instead of as quietly wrong data later.
 
-## 2. Extract the game tables and maps
+## Extract the game tables and maps
 
 The server reads three things out of the client: the game tables (`.tbl`), the text tables (`.bin`) and a map file per world (`.nfmap`). `NexusForever.MapGenerator` produces all three.
 
@@ -42,7 +59,7 @@ The server reads three things out of the client: the game tables (`.tbl`), the t
 
 > **Note:** Extraction doesn't truncate files that already exist. Point it at an empty folder when you extract again.
 
-## 3. Write the configs
+## Write the configs
 
 Each server reads a JSON config from the folder its executable runs in, and only the `.example.json` files ship. In each project's `bin\Debug\net10.0` folder, copy the example to the same name without `.example`:
 
@@ -59,15 +76,13 @@ Each server reads a JSON config from the folder its executable runs in, and only
 | `NexusForever.Server.Character` | `CharacterServer.json` |
 | `NexusForever.Aspire.Database.Migrations` | `AspireMigrations.json` |
 
-Under Aspire you can leave the network, database and broker settings alone. The host hands those to each process as environment variables, and those win over the JSON. What you do need to set:
+Leave the network, database and broker settings alone: the host's environment variables win over the JSON. Then set these, with absolute paths, since a relative one depends on the folder each process starts in:
 
-- **Table paths.** In `WorldServer.json`, `ChatServer.json` and `FriendshipServer.json`, set `GameTable:GameTablePath` to the absolute path of your `tbl` folder, and give each of the three its own `GameTable:Cache:CachePath`.
-- **Map path.** In `WorldServer.json`, set `Realm:Map:MapPath` to the absolute path of your `map` folder.
+- **Table paths.** In `WorldServer.json`, `ChatServer.json` and `FriendshipServer.json`, set `GameTable:GameTablePath` to your `tbl` folder, and give each of the three its own `GameTable:Cache:CachePath`.
+- **Map path.** In `WorldServer.json`, set `Realm:Map:MapPath` to your `map` folder.
 - **World database.** In `AspireMigrations.json`, set `WorldDatabase:Path` to your clone of the world database.
 
-Use absolute paths. The relative defaults resolve against whatever folder the process happens to start in.
-
-## 4. Start the stack
+## Start the stack
 
 Start Docker Desktop and wait until `docker version` shows a server. Then, from the repository root:
 
@@ -81,26 +96,13 @@ $env:DOTNET_RESOURCE_SERVICE_ENDPOINT_URL = 'http://localhost:22075'
 dotnet run --project Source\NexusForever.Aspire.AppHost --no-build --no-launch-profile
 ```
 
-The variables run the Aspire dashboard over plain HTTP on localhost, so you don't have to trust the HTTPS developer certificate first. The three ports are arbitrary; any free ones do. The host prints a login link for the dashboard, and every server's console output shows up there.
+The variables run the Aspire dashboard over plain HTTP on localhost, so you don't have to trust the HTTPS developer certificate first. The three ports are arbitrary; any free ones do.
 
-The first start takes a couple of minutes once the container images are down. In order, it:
+The host prints a login link for the dashboard, and every server's console output shows up there. The first start takes a couple of minutes once the container images are down.
 
-1. Starts MySQL, RabbitMQ and phpMyAdmin in containers. MySQL keeps its data in a Docker volume named `mysql-data`, which survives restarts.
-2. Creates seven databases, runs every migration, and imports each `.sql` file from your world database clone. On `game_rework`, 28 of the 30 files import. `Evil from the Ether.sql` and `New Player Experience.sql` fail with "Table 'worlddb.entity_script' doesn't exist", because they're written for upstream's expedition branch. That's expected.
-3. Starts the nine servers:
+Expect two world database files to fail. On `game_rework`, 28 of the 30 import, and `Evil from the Ether.sql` and `New Player Experience.sql` fail with "Table 'worlddb.entity_script' doesn't exist", because they're written for upstream's expedition branch.
 
-| Process | Listens on |
-|---|---|
-| STS server | `127.0.0.1:6600` |
-| Auth server | `127.0.0.1:23115` |
-| World server | `127.0.0.1:24000`, and the web console at `http://localhost:5000/console.html` |
-| Character API | `localhost:4000` |
-| Account API | `localhost:4001` |
-| Chat, group, friendship and character servers | the message broker only |
-
-The client opens exactly three connections, in order: STS, then Auth, then World. Everything else talks over the broker.
-
-## 5. Make an account
+## Make an account
 
 Open the web console at `http://localhost:5000/console.html` and run:
 
@@ -110,9 +112,9 @@ account create you@example.com <password> Administrator
 
 Give the account a role. On a fresh database the default `Player` role holds no permissions, so an account without one can't run a single command from chat. The starter account that `AccountCreation` in `AspireMigrations.json` makes has no role either.
 
-There's nothing else to set up on the account. On `stable`, each character gets the base entitlements of a full account when it loads, so the client doesn't treat it as a trial account. See [Account entitlements](Account-entitlements).
+There's nothing else to set up on the account. On `stable`, each character gets the base entitlements of a full account when it loads, so the client doesn't treat it as a trial account ([Account entitlements](Account-entitlements)).
 
-## 6. Launch the client
+## Launch the client
 
 Launch the client with `NexusForever.ClientConnector`, which builds with the rest of the solution. Run it with the client's `Client64` folder as the working directory:
 
@@ -127,11 +129,13 @@ The first time, it asks for a host name (`127.0.0.1`) and a language (`en`) and 
 
 If the client still opens the launcher, check the file times in `Patch\`. The client compares each data index's modified time against the time `Patch.index` records for it. A copy unpacked from a zip can come out hours off, because zip stores local time with no time zone. Use a copy that kept its original file times.
 
-## 7. In the world
+## Leave the tutorial
 
-A new character starts in the tutorial, and the tutorial is empty on `game_rework`: terrain, but no content. Its scripting lives on upstream's expedition branch. Type `!teleport name <zone name>` in chat to leave. The three big continent worlds that the example config precaches (22, 51 and 1061) hold most of the imported spawns.
+A new character starts in the tutorial, and the tutorial is empty on `game_rework`: terrain, but no content. Its scripting lives on upstream's expedition branch.
 
-## Logs
+Type `!teleport name <zone name>` in chat to leave. The three continent worlds the example config precaches (22, 51 and 1061) hold most of the imported spawns.
+
+## Keep the logs on disk
 
 Under Aspire, server output goes to the dashboard only. To keep it on disk as well, add a file target to the `nlog.config` in each server's output folder:
 
@@ -142,31 +146,56 @@ Under Aspire, server output goes to the dashboard only. To keep it on disk as we
 
 Then change the rule to `writeTo="console,file"`. A build can copy the stock `nlog.config` over yours, so check it after building.
 
-Two noisy patterns are healthy: the world server logs a connect and disconnect from `127.0.0.1` every 15 seconds (that's Aspire checking the port), and the friendship server logs a database job several times a second at Debug.
+Two noisy patterns are healthy: the world server logs a connect and disconnect from `127.0.0.1` every 15 seconds, which is Aspire checking the port, and the friendship server logs a database job several times a second at Debug.
 
-## Stopping
+## Stop the stack
 
 Press Ctrl+C in the host's window, then check `docker ps`. A host that gets killed instead of stopped leaves its containers running. Remove any leftover `mysql`, `rmq` and `phpmyadmin` containers before the next start, so two MySQL servers never share the data volume.
 
-To start from scratch, stop everything and remove the volume with `docker volume rm mysql-data`. The next start migrates and imports again, and you'll need to make your account again.
+## Start from scratch
+
+Stop the stack, then remove the database volume:
+
+```powershell
+docker volume rm mysql-data
+```
+
+The next start migrates and imports again, and you make your account again.
 
 ## Keep it on your machine
 
-Nothing in this stack is built to face the internet, so keep every listener on loopback and don't forward any of its ports.
+Nothing in this stack is built to face the internet. Keep every listener on loopback, and don't forward any of its ports.
 
-- On `stable`, the Aspire host binds STS, Auth and World to `127.0.0.1`. Upstream's binds them to every interface. The host passes `Network:Host` as an environment variable, so a JSON config can't override it.
+- On `stable`, the Aspire host binds STS, Auth and World to `127.0.0.1`. Upstream's binds them to every interface, and because the host passes `Network:Host` as an environment variable, a JSON config can't override it.
 - The web console asks for no login, and every command it runs has every permission.
-- If you run the world server without Aspire, change `Urls` in `WorldServer.json` from the example's `http://0.0.0.0:5000` to `http://localhost:5000`. Otherwise the console listens on every interface.
+- If you run the world server without Aspire, change `Urls` in `WorldServer.json` from the example's `http://0.0.0.0:5000` to `http://localhost:5000`, or the console listens on every interface.
 
 ## Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | World server stops at start-up with "Invalid path to base maps!" | `Realm:Map:MapPath` doesn't point at your `map` folder | Use the absolute path |
-| World server stops at start-up with "Invalid world id N supplied for precached base maps!", or a missing `.nfmap` | A world in `Realm:Map:PrecacheBaseMaps` has no map file | Generate the maps (step 2), or empty that list |
+| World server stops at start-up with "Invalid world id N supplied for precached base maps!", or a missing `.nfmap` | A world in `Realm:Map:PrecacheBaseMaps` has no map file | [Generate the maps](#extract-the-game-tables-and-maps), or empty that list |
 | World server stops at start-up after "Failed to load" lines | A table is missing or damaged in `GameTablePath` | Extract again into an empty folder |
 | A null reference in `CustomisationManager` at start-up | `en-US.bin` isn't in the table folder | Extract again; the text tables land next to the `.tbl` files |
 | Two world database files fail to import | They need the expedition branch's schema | Nothing, it's expected |
-| The client opens the launcher and closes | It wasn't started through the connector, or the `Patch\` file times are off | See [step 6](#6-launch-the-client) |
-| Your account can't use any `!` command | The account has no role | Make accounts with `Administrator` (step 5) |
-| The web console answers "Invalid target for this command!" | The command acts on a character and none is attached | See [Web console](Web-console#running-a-command-as-a-character) |
+| The client opens the launcher and closes | It wasn't started through the connector, or the `Patch\` file times are off | See [Launch the client](#launch-the-client) |
+| Your account can't use any `!` command | The account has no role | [Make the account](#make-an-account) with `Administrator` |
+| The web console answers "Invalid target for this command!" | The command acts on a character and none is attached | See [Using the web console](Using-the-web-console#run-a-command-as-a-character) |
+
+## Quick reference
+
+| Process | Listens on |
+|---|---|
+| STS server | `127.0.0.1:6600` |
+| Auth server | `127.0.0.1:23115` |
+| World server | `127.0.0.1:24000`, and `http://localhost:5000` for the web console |
+| Character API | `localhost:4000` |
+| Account API | `localhost:4001` |
+| Chat, group, friendship and character servers | The message broker only |
+
+| Thing | Where |
+|---|---|
+| Aspire dashboard | The login link the host prints at start-up |
+| Web console | `http://localhost:5000/console.html` |
+| Database volume | `mysql-data` |
