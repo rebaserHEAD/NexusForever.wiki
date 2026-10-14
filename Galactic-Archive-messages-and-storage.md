@@ -1,27 +1,28 @@
-**Status:** committed\
-**Verified:** 2026-10-14 against `stable` @ `a4e75b18`
+![reference, committed](https://img.shields.io/badge/reference-committed-2ea44f) ![verified 2026-10-14](https://img.shields.io/badge/verified-2026--10--14-6e7781) [![stable a4e75b18](https://img.shields.io/badge/stable-a4e75b18-6e7781)](https://github.com/rebaserHEAD/NexusForever/commit/a4e75b18)
 
 The Galactic Archive's unlock rule types, network messages, flag words and saved table. Why it works the way it does is on [Galactic Archive](Galactic-Archive).
 
-## Unlock rule types
+## Game tables
+
+### Unlock rule types
 
 The `ArchiveEntryUnlockRuleEnum` field of an `ArchiveEntryUnlockRule` row, read as `ArchiveEntryUnlockRuleType`:
 
 | Value | Name | Fires |
 |---|---|---|
-| 0 | `Achievement` | When the achievement is completed |
-| 1 | `PathMission` | Never on `game_rework`: nothing completes a path mission |
-| 2 | `Quest` | When the quest is handed in |
+| **0** | `Achievement` | When the achievement is completed |
+| **1** | `PathMission` | Never on `game_rework`: nothing completes a path mission |
+| **2** | `Quest` | When the quest is handed in |
 
 | Table fact | Value |
 |---|---|
-| Rules in the table | 867 |
-| Rules in the index | 847 |
-| Rules skipped, entry in no article | 20, counted at Debug |
-| Objects per rule | Up to 6, `Object00` to `Object05`; 0 is empty |
-| Rule flag `0x01`, all objects required | Set on no row. A row with it is skipped with a warning |
+| **Rules in the table** | 867 |
+| **Rules in the index** | 847 |
+| **Rules skipped, entry in no article** | 20, counted at Debug |
+| **Objects per rule** | Up to 6, `Object00` to `Object05`; 0 is empty |
+| **Rule flag `0x01`, all objects required** | Set on no row. A row with it is skipped with a warning |
 
-## Table flags
+### Table flags
 
 | Row field | Bit | Name | Effect on the server |
 |---|---|---|---|
@@ -30,7 +31,9 @@ The `ArchiveEntryUnlockRuleEnum` field of an `ArchiveEntryUnlockRule` row, read 
 | `ArchiveEntry.ArchiveEntryFlags` | `0x04` | `UnlockWithArticle` | The entry opens the first time its article does |
 | `ArchiveArticle.ArchiveArticleFlags` | `0x01` | `NoClientUnlock` | The client's unlock message is refused. Set on no row |
 
-## Messages
+## On the wire
+
+### Messages
 
 | Opcode | Message | Direction | Handled |
 |---|---|---|---|
@@ -41,24 +44,23 @@ The `ArchiveEntryUnlockRuleEnum` field of an `ArchiveEntryUnlockRule` row, read 
 
 | Message | Fields, in order |
 |---|---|
-| `ClientGalacticArchiveUnlock` | Article id, 14 bits |
-| `ClientGalacticArchiveViewed` | Article id, 14 bits |
-| `ServerGalacticArchiveUpdate` | Article id, 14 bits; unlocked word, 32 bits; viewed word, 32 bits |
+| **`ClientGalacticArchiveUnlock`** | Article id, 14 bits |
+| **`ClientGalacticArchiveViewed`** | Article id, 14 bits |
+| **`ServerGalacticArchiveUpdate`** | Article id, 14 bits; unlocked word, 32 bits; viewed word, 32 bits |
 
-The article id is 14 bits in all three. Before [#587](https://github.com/NexusForever/NexusForever/pull/587) the models read and wrote it as 32 bits, which put both flag words in the update 18 bits out of place.
+> [!IMPORTANT]
+> The article id is 14 bits in all three. Before [#587](https://github.com/NexusForever/NexusForever/pull/587) the models read and wrote it as 32 bits, which put both flag words in the update 18 bits out of place.
 
 `ServerGalacticArchiveUpdate` is absolute: the client replaces both of its words with the ones sent.
-
-## Flag words
 
 ### Unlocked word
 
 | Bits | Name | Meaning |
 |---|---|---|
-| 0 to 15 | `Entries` | Bit N is the entry in slot N of the article's row, `ArchiveEntryId00` to `ArchiveEntryId15`, by position, not by entry id |
-| 16 to 29 | | Unused, written as zero |
-| 30 | `Viewed` | The article has been opened |
-| 31 | `Unlocked` | The article is unlocked. Without it, the client doesn't list the article |
+| **0 to 15** | `Entries` | Bit N is the entry in slot N of the article's row, `ArchiveEntryId00` to `ArchiveEntryId15`, by position, not by entry id |
+| **16 to 29** | | Unused, written as zero |
+| **30** | `Viewed` | The article has been opened |
+| **31** | `Unlocked` | The article is unlocked. Without it, the client doesn't list the article |
 
 The names are the members of `ArchiveArticleUnlockFlags`.
 
@@ -77,8 +79,8 @@ Achievement 1385 opens the entries in slots 0 and 1 of article 11:
 
 | After | Unlocked word | Viewed word |
 |---|---|---|
-| `achievement grant 1385` | `0x80000003` | `0x00000000` |
-| Opening the article in the panel | `0xC0000003` | `0xC0000003` |
+| **`achievement grant 1385`** | `0x80000003` | `0x00000000` |
+| **Opening the article in the panel** | `0xC0000003` | `0xC0000003` |
 
 ## Saved table
 
@@ -86,10 +88,10 @@ Achievement 1385 opens the entries in slots 0 and 1 of article 11:
 
 | Column | Type | Holds |
 |---|---|---|
-| `id` | `bigint(20) unsigned` | The character id. Key, and a foreign key to `character` with cascade delete |
-| `articleId` | `smallint(5) unsigned` | The article id. Key |
-| `unlockedFlags` | `int(10) unsigned` | The unlocked word, exactly as sent |
-| `viewedFlags` | `int(10) unsigned` | The viewed word, exactly as sent |
+| **`id`** | `bigint(20) unsigned` | The character id. Key, and a foreign key to `character` with cascade delete |
+| **`articleId`** | `smallint(5) unsigned` | The article id. Key |
+| **`unlockedFlags`** | `int(10) unsigned` | The unlocked word, exactly as sent |
+| **`viewedFlags`** | `int(10) unsigned` | The viewed word, exactly as sent |
 
 A row is inserted when the character first unlocks the article. After that, a save writes only the words that changed.
 
@@ -97,13 +99,13 @@ A row is inserted when the character first unlocks the article. After that, a sa
 
 | Piece | Path |
 |---|---|
-| Rule index | `Source/NexusForever.Game/GalacticArchive/GlobalGalacticArchiveManager.cs` |
-| Per-character state | `Source/NexusForever.Game/Entity/GalacticArchiveManager.cs` |
-| One article and its save | `Source/NexusForever.Game/Entity/ArchiveArticle.cs` |
-| Interfaces | `Source/NexusForever.Game.Abstract/Entity/IGalacticArchiveManager.cs`, `Source/NexusForever.Game.Abstract/Entity/IArchiveArticle.cs`, `Source/NexusForever.Game.Abstract/GalacticArchive/IGlobalGalacticArchiveManager.cs` |
-| Flags and rule types | `Source/NexusForever.Game.Static/GalacticArchive/` |
-| Message handlers | `Source/NexusForever.WorldServer/Network/Message/Handler/GalacticArchive/` |
-| Message models | `Source/NexusForever.Network.World/Message/Model/GalacticArchive/` |
-| Saved model | `Source/NexusForever.Database.Character/Model/CharacterArchiveArticleModel.cs` |
-| Migration | `Source/NexusForever.Database.Character/Migrations/20261014021019_GalacticArchive.cs` |
-| Table loading | `[GameData]` on `ArchiveArticle`, `ArchiveEntry` and `ArchiveEntryUnlockRule` in `Source/NexusForever.GameTable/GameTableManager.cs` |
+| **Rule index** | `Source/NexusForever.Game/GalacticArchive/GlobalGalacticArchiveManager.cs` |
+| **Per-character state** | `Source/NexusForever.Game/Entity/GalacticArchiveManager.cs` |
+| **One article and its save** | `Source/NexusForever.Game/Entity/ArchiveArticle.cs` |
+| **Interfaces** | `Source/NexusForever.Game.Abstract/Entity/IGalacticArchiveManager.cs`, `Source/NexusForever.Game.Abstract/Entity/IArchiveArticle.cs`, `Source/NexusForever.Game.Abstract/GalacticArchive/IGlobalGalacticArchiveManager.cs` |
+| **Flags and rule types** | `Source/NexusForever.Game.Static/GalacticArchive/` |
+| **Message handlers** | `Source/NexusForever.WorldServer/Network/Message/Handler/GalacticArchive/` |
+| **Message models** | `Source/NexusForever.Network.World/Message/Model/GalacticArchive/` |
+| **Saved model** | `Source/NexusForever.Database.Character/Model/CharacterArchiveArticleModel.cs` |
+| **Migration** | `Source/NexusForever.Database.Character/Migrations/20261014021019_GalacticArchive.cs` |
+| **Table loading** | `[GameData]` on `ArchiveArticle`, `ArchiveEntry` and `ArchiveEntryUnlockRule` in `Source/NexusForever.GameTable/GameTableManager.cs` |
