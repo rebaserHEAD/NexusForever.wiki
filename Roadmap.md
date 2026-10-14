@@ -1,14 +1,14 @@
-**Status:** discussion\
-**Verified:** 2026-10-14 against `game_rework` @ `f9bb26ef` and `stable` @ `a4e75b18`\
-**Scope:** what the fork builds next on `game_rework`, and what it stays out of. How each piece is built and checked is on the guide pages.
+![design, discussion](https://img.shields.io/badge/design-discussion-d4a72c) ![verified 2026-10-14](https://img.shields.io/badge/verified-2026--10--14-6e7781) [![game_rework f9bb26ef](https://img.shields.io/badge/game__rework-f9bb26ef-6e7781)](https://github.com/NexusForever/NexusForever/commit/f9bb26ef) [![stable a4e75b18](https://img.shields.io/badge/stable-a4e75b18-6e7781)](https://github.com/rebaserHEAD/NexusForever/commit/a4e75b18)
 
-What we build next, what we leave alone, and why. The order of what's next is where we're leaning, not a commitment, and it changes as we learn.
+What the fork builds next on `game_rework`, what it leaves alone, and why. The order of what's next is where we're leaning, not a commitment, and it changes as we learn. How each piece gets built and checked is on the guide pages.
 
 ## The idea
 
+### In short
+
 Build server behaviour on the parts of `game_rework` nobody upstream is rebuilding, cheapest to verify first, and check every feature against the game's own tables and in game before it reaches `stable`. Leave everything upstream is rebuilding to the branch that's rebuilding it.
 
-## Why
+### Why
 
 On `game_rework`, the wire is nearly mapped: 927 of the 943 named opcodes have a packet model. Behaviour is the thin part. About half of what a client can send gets handled, and a dozen whole features have complete packet models and no server code at all. So the open work is behaviour on a known wire format, not new layouts.
 
@@ -22,11 +22,26 @@ Gameplay is thin on `game_rework` on purpose. Upstream is rebuilding it on anoth
 
 | Area | Why |
 |---|---|
-| Spells and effects, damage, crowd control, AI, movement, prerequisites, public events, death and resurrection, creature templates | Upstream is rebuilding these on `expedition-evil-from-the-ether`, which replaces those folders nearly wholesale. Work on them here would be thrown away at the merge |
-| Loot | Being rebuilt on `loot-rework` |
-| Upstream's infrastructure rework: static managers to dependency injection, the packet path, sockets, the event queue, database repositories, the command system | On the maintainer's own list. Outside fixes there tend to be redone their way |
+| **Spells and effects, damage, crowd control, AI, movement, prerequisites, public events, death and resurrection, creature templates** | Upstream is rebuilding these on `expedition-evil-from-the-ether`, which replaces those folders nearly wholesale. Work on them here would be thrown away at the merge |
+| **Loot** | Being rebuilt on `loot-rework` |
+| **Upstream's infrastructure rework:** static managers to dependency injection, the packet path, sockets, the event queue, database repositories, the command system | On the maintainer's own list. Outside fixes there tend to be redone their way |
 
-**Build on open ground.** Open ground is a feature with a known wire format, no server behaviour yet, no dependency on combat, and nobody upstream working on it:
+**Build on open ground.** Open ground is a feature with a known wire format, no server behaviour yet, no dependency on combat, and nobody upstream working on it. Every idea gets routed the same way:
+
+```mermaid
+flowchart TD
+    IDEA(["A gap or an idea"]) --> L{"Layout known?"}
+    L -- no --> MAP["Map the layout first"]
+    L -- yes --> B{"Upstream branch on it?"}
+    B -- yes --> LEAVE["Leave it to that branch"]
+    B -- no --> C{"Needs combat?"}
+    C -- yes --> WAIT["Wait for combat"]
+    C -- no --> R{"On the rework list?"}
+    R -- yes --> RAISE["Raise it upstream first"]
+    R -- no --> OPEN["Open ground: ours"]
+```
+
+What's open today:
 
 - Player-to-player trading
 - Crafting and tradeskills
@@ -59,38 +74,40 @@ Where we're leaning:
 2. **Reward tracks.** About the archive's size, and checkable the same way, though nothing in play earns track points yet.
 3. **Tradeskills and crafting.** The big one, and the one with the largest effect on content.
 
-## Rejected
+### Rejected
 
 | Idea | Why not |
 |---|---|
-| Building combat, AI or spells on `game_rework` | The expedition branch replaces those folders; the work would be discarded at the merge |
-| Fixing what's on upstream's rework list | Outside fixes there tend to be closed and redone the maintainer's way |
-| Trusting a packet model because it's complete | The archive's complete models were wrong by a field width |
+| **Building combat, AI or spells on `game_rework`** | The expedition branch replaces those folders; the work would be discarded at the merge |
+| **Fixing what's on upstream's rework list** | Outside fixes there tend to be closed and redone the maintainer's way |
+| **Trusting a packet model because it's complete** | The archive's complete models were wrong by a field width |
 
-## Done
+## Where it stands
+
+### Done
 
 | Feature | Upstream |
 |---|---|
-| [Galactic Archive](Galactic-Archive) | [#587](https://github.com/NexusForever/NexusForever/pull/587), [#588](https://github.com/NexusForever/NexusForever/pull/588) |
-| [Web console](Web-console) commands as a character | [#589](https://github.com/NexusForever/NexusForever/pull/589) |
-| [Account entitlements](Account-entitlements) | [#590](https://github.com/NexusForever/NexusForever/pull/590) |
+| [Galactic Archive](Galactic-Archive) | [![#587](https://img.shields.io/github/pulls/detail/state/NexusForever/NexusForever/587?label=%23587)](https://github.com/NexusForever/NexusForever/pull/587) [![#588](https://img.shields.io/github/pulls/detail/state/NexusForever/NexusForever/588?label=%23588)](https://github.com/NexusForever/NexusForever/pull/588) |
+| [Web console](Web-console) commands as a character | [![#589](https://img.shields.io/github/pulls/detail/state/NexusForever/NexusForever/589?label=%23589)](https://github.com/NexusForever/NexusForever/pull/589) |
+| [Account entitlements](Account-entitlements) | [![#590](https://img.shields.io/github/pulls/detail/state/NexusForever/NexusForever/590?label=%23590)](https://github.com/NexusForever/NexusForever/pull/590) |
 
-## Verification status
+### Verification status
 
 | Claim | Basis |
 |---|---|
-| Opcode and handler counts | Counted from the built assemblies of `game_rework` @ `f9bb26ef` |
-| The stay-out list | Read from the expedition and loot branches' diffs against `game_rework`, 2026-10-13 |
-| Open ground | Packet models with no references in the server code, checked against upstream's open pull requests |
-| Trading reaches the client's first request | Seen in game, 2026-10-14 |
-| Reward tracks' size | Scoped from the code and tables, not built |
+| **Opcode and handler counts** | Counted from the built assemblies of `game_rework` @ `f9bb26ef` |
+| **The stay-out list** | Read from the expedition and loot branches' diffs against `game_rework`, 2026-10-13 |
+| **Open ground** | Packet models with no references in the server code, checked against upstream's open pull requests |
+| **Trading reaches the client's first request** | Seen in game, 2026-10-14 |
+| **Reward tracks' size** | Scoped from the code and tables, not built |
 
-## Open questions
+### Open questions
 
 - When the expedition branch merges back into `game_rework`, the stay-out list dissolves, and this page needs rewriting.
 - Whether trading or reward tracks goes first.
 
-## Upstream surface
+### Upstream surface
 
 Every feature here lands on `game_rework`, so the next upstream merge is the risk: a feature that touches a file upstream reworks will conflict. The open-ground features were picked partly because nothing upstream is touching their files today. The expedition branch merging back is the large one, and it lands on everything on the stay-out list at once.
 
