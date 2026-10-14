@@ -33,15 +33,9 @@ Name it after the change, in lowercase words with hyphens: `archive-packet-ids`,
 
 ### Write it upstream's way
 
-Upstream's [contributing rules](https://www.emulator.ws/getting-started/contributing) apply to anything that might go upstream. The ones that come up most:
+Write anything that might go upstream to upstream's standard: [Contributing code style](Contributing-code-style) for how the code looks, and [Contributing code patterns](Contributing-code-patterns) for where it goes and how it's wired. Where the code holds an old and a new pattern side by side, follow the new one. Leave the style of code you only touch as it is. [Contributing](Contributing) covers which rule wins when they disagree, and what we add on top.
 
-- **British English** in identifiers, comments and commit messages: `Initialise`, `customisation`, `neighbourhood`.
-- **CRLF line endings,** Allman braces, and no braces around a single-line body. The [code style page](https://www.emulator.ws/getting-started/contributing/code-style) has the rest.
-- **A `/// <summary>` on every public method,** interface members included.
-- **Tables in `snake_case`, columns in `lowerCamel`,** and schema changes as EF Core code-first migrations.
-- **No tests and no Docker files.** Upstream has no test project and hasn't settled whether it wants one, and Aspire is its supported way to run the stack.
-
-Code we add follows that formatting, and uses current C# where it makes the code clearer: collection expressions, pattern matching, frozen collections for tables built once at start-up. Leave the style of code you only touch as it is.
+Leave out tests and Docker files: upstream removes the first and refuses the second.
 
 Commit messages are past-tense sentences with a full stop: "Corrected the Galactic Archive article id to 14 bits."
 
@@ -68,7 +62,11 @@ If you use the second worktree, run this there.
 
 1. Push the branch: `git push -u origin <change-name>`.
 2. Open a pull request from `rebaserHEAD:<change-name>` against `NexusForever:game_rework`. Combat, AI and instance work targets `expedition-evil-from-the-ether` instead.
-3. Write the body as a few plain paragraphs: what it does, anything it builds on ("Builds on #587"), and what was tested and what wasn't.
+3. Title it the way it should read in upstream's history: a squash lands under the title.
+4. Write the body as a few plain paragraphs: what it does, anything it builds on ("Builds on #587"), and what was tested and what wasn't.
+5. Leave **Allow edits by maintainers** ticked.
+
+What reviewers ask for, and how a pull request lands, is on [Contributing pull requests](Contributing-pull-requests).
 
 ### After review
 
