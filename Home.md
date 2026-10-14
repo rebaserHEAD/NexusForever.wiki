@@ -32,6 +32,7 @@ Steps to a goal.
 
 - [Running it locally](Running-it-locally) - from a fresh clone to a character in the world, on one Windows machine.
 - [Using the web console](Using-the-web-console) - run GM commands without a client in the loop, by hand or from a script.
+- [Adding a player feature](Adding-a-player-feature) - packets, tables, saved state, the player's manager and handlers, with the silent steps marked.
 - [Verifying a feature](Verifying-a-feature) - predict from the game tables, drive from the server, compare row by row, then look in game.
 - [Taking a change upstream](Taking-a-change-upstream) - from a fresh branch to an open pull request, by way of `stable`.
 - [Syncing with upstream](Syncing-with-upstream) - bring upstream's latest into `game_rework` and `stable`.

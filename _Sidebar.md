@@ -4,6 +4,7 @@
 
 - [Running it locally](Running-it-locally)
 - [Using the web console](Using-the-web-console)
+- [Adding a player feature](Adding-a-player-feature)
 - [Verifying a feature](Verifying-a-feature)
 - [Taking a change upstream](Taking-a-change-upstream)
 - [Syncing with upstream](Syncing-with-upstream)
