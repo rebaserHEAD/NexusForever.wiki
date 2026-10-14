@@ -1,3 +1,6 @@
+**Status:** committed\
+**Verified:** 2026-10-14 against `stable` @ `a4e75b18`
+
 On `stable`, every character holds the seven base entitlements the client expects of a full account. Without them, the client treats the player as a trial account: the trade window and the marketplace won't open, and level and currency are capped.
 
 Upstream: [#590](https://github.com/NexusForever/NexusForever/pull/590), open. On a stock `game_rework` server, every account looks like a trial account to the client.
@@ -12,15 +15,17 @@ Upstream: [#590](https://github.com/NexusForever/NexusForever/pull/590), open. O
 
 The base set also includes `GuildsAccess`, `FullSocialParticipation`, `CREDDUsage` and `InGameCSAccess`.
 
-## The flag that blocked them
+## Why the server never granted them
 
 Each row of the `Entitlement` game table carries flags. Bit `0x1` marks a character entitlement, as opposed to an account one. Bit `0x2` means **hidden**: the client leaves the entitlement out of its UI, but still stores it and counts it.
 
 Upstream's server reads bit `0x2` as *disabled*. Every one of the seven base entitlements carries it, so the server refused to grant any of them, the GM command included, and zeroed any reward property that reads one. The fix renames the flag to `Hidden` and drops both checks that refused it.
 
-## What the server does now
+So every account looked like a trial for two reasons at once: nothing granted the base set by default, and the misread bit blocked the one way to add it by hand.
 
-When a character loads, the server adds any of the seven it doesn't already hold, each with a value of 1:
+## The base set
+
+When a character loads, the server adds any of these it doesn't already hold, each with a value of 1, and saves them with the character as new rows:
 
 | Entitlement | Id |
 |---|---|
@@ -32,7 +37,7 @@ When a character loads, the server adds any of the seven it doesn't already hold
 | `CREDDUsage` | 18 |
 | `InGameCSAccess` | 19 |
 
-They're saved with the character as new rows. That needed one more fix on the way: a new character entitlement used to be saved as an update to a row that didn't exist, which failed the first time anything granted one. New ones are inserted now.
+Saving them needed one more fix on the way. A new character entitlement used to be saved as an update to a row that didn't exist, which failed the first time anything granted one. New ones are inserted now.
 
 ## How it was verified
 
@@ -43,13 +48,13 @@ On a local server, with both test accounts' entitlements cleared first:
 
 Not watched yet: a character levelling past 20 with the cap lifted.
 
-## Where it lives
+## Where the code lives
 
-| Piece | Location |
+| Piece | Path |
 |---|---|
-| The base set and the grant on load | `NexusForever.Game/Entity/CharacterEntitlementManager.cs` |
-| The insert fix | `NexusForever.Game/Entity/CharacterEntitlement.cs` |
-| The flag | `NexusForever.Game.Static/Entity/EntitlementFlags.cs` |
-| The two checks that refused it | `NexusForever.Game/Entitlement/EntitlementManager.cs`, `NexusForever.Game/Account/Reward/RewardPropertyManager.cs` |
+| The base set and the grant on load | `Source/NexusForever.Game/Entity/CharacterEntitlementManager.cs` |
+| The insert fix | `Source/NexusForever.Game/Entity/CharacterEntitlement.cs` |
+| The flag | `Source/NexusForever.Game.Static/Entity/EntitlementFlags.cs` |
+| The two checks that refused it | `Source/NexusForever.Game/Entitlement/EntitlementManager.cs`, `Source/NexusForever.Game/Account/Reward/RewardPropertyManager.cs` |
 
-All paths are under `Source/`. The branch is `base-entitlements`.
+The branch is `base-entitlements`.
