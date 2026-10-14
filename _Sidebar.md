@@ -23,6 +23,7 @@
 
 - [Processes and projects](Server-architecture-processes-and-projects)
 - [File formats](Game-tables-file-formats)
+- [Databases](Databases)
 - [Web console](Web-console)
 - [Galactic Archive messages and storage](Galactic-Archive-messages-and-storage)
 

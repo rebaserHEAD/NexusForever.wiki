@@ -55,6 +55,7 @@ Facts to look up.
 
 - [Server architecture processes and projects](Server-architecture-processes-and-projects) - every process's ports, databases and queue, start order, config keys, project layers.
 - [Game tables file formats](Game-tables-file-formats) - byte layouts of `.tbl`, `.bin` and `.nfmap`.
+- [Databases](Databases) - the seven databases, who owns each, the naming rules, and every table.
 - [Web console](Web-console) - endpoints, message format, which commands need a character, replies.
 - [Galactic Archive messages and storage](Galactic-Archive-messages-and-storage) - rule types, opcodes, the two flag words, the saved table.
 
