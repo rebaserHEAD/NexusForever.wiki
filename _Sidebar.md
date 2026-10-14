@@ -11,6 +11,7 @@
 **Explanation**
 
 - [Server architecture](Server-architecture)
+- [Login handshake](Login-handshake)
 - [Branches and workflow](Branches-and-workflow)
 - [Galactic Archive](Galactic-Archive)
 - [Account entitlements](Account-entitlements)

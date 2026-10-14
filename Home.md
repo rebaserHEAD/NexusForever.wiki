@@ -41,6 +41,7 @@ Steps to a goal.
 Why things are the way they are.
 
 - [Server architecture](Server-architecture) - nine processes, three client connections, the broker, and the one thread that runs the game.
+- [Login handshake](Login-handshake) - from a password to a character in the world: three servers and two tokens.
 - [Branches and workflow](Branches-and-workflow) - why the fork runs a clean line for upstream beside a line to play on.
 - [Galactic Archive](Galactic-Archive) - how articles unlock, save and come back after a world change.
 - [Account entitlements](Account-entitlements) - why every account looked like a trial, and the base set that fixes it.
