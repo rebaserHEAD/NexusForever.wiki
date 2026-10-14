@@ -11,6 +11,7 @@ This is a fork of [NexusForever](https://github.com/NexusForever/NexusForever), 
 |---|---|
 | Run a server on your own machine | [Running it locally](Running-it-locally) |
 | Drive a server without a client in the loop | [Using the web console](Using-the-web-console) |
+| Write a change upstream will take | [Contributing](Contributing) |
 | See what's next, and what we leave to upstream | [Roadmap](Roadmap) |
 
 ## What the fork adds
@@ -46,6 +47,7 @@ Why things are the way they are.
 - [Game tables](Game-tables) - how the server loads the client's tables, and the one switch that decides which.
 - [Branches and workflow](Branches-and-workflow) - why the fork runs a clean line for upstream beside a line to play on.
 - [Upstream branches](Upstream-branches) - which upstream branch holds which work, and where a change should go.
+- [Contributing](Contributing) - how upstream takes changes, where its rules come from, which wins when they disagree, and what we add on top.
 - [Galactic Archive](Galactic-Archive) - how articles unlock, save and come back after a world change.
 - [Account entitlements](Account-entitlements) - why every account looked like a trial, and the base set that fixes it.
 
@@ -58,6 +60,9 @@ Facts to look up.
 - [Databases](Databases) - the seven databases, who owns each, the naming rules, and every table.
 - [Web console](Web-console) - endpoints, message format, which commands need a character, replies.
 - [Galactic Archive messages and storage](Galactic-Archive-messages-and-storage) - rule types, opcodes, the two flag words, the saved table.
+- [Contributing code style](Contributing-code-style) - upstream's C# from the file down to the line, written rules and unwritten habits.
+- [Contributing code patterns](Contributing-code-patterns) - layers, registration, message models, handlers, the world thread, saves, commands and scripts, old pattern and new.
+- [Contributing pull requests](Contributing-pull-requests) - targets, scope, titles, what reviewers ask for, how pull requests land, what's refused, bug reports.
 
 ### Design
 

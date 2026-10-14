@@ -16,6 +16,7 @@
 - [Game tables](Game-tables)
 - [Branches and workflow](Branches-and-workflow)
 - [Upstream branches](Upstream-branches)
+- [Contributing](Contributing)
 - [Galactic Archive](Galactic-Archive)
 - [Account entitlements](Account-entitlements)
 
@@ -26,6 +27,9 @@
 - [Databases](Databases)
 - [Web console](Web-console)
 - [Galactic Archive messages and storage](Galactic-Archive-messages-and-storage)
+- [Code style](Contributing-code-style)
+- [Code patterns](Contributing-code-patterns)
+- [Pull requests](Contributing-pull-requests)
 
 **Design**
 
