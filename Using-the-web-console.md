@@ -1,25 +1,29 @@
-**Status:** committed\
-**Verified:** 2026-10-14 against `stable` @ `a4e75b18`
+![guide, committed](https://img.shields.io/badge/guide-committed-2ea44f) ![verified 2026-10-14](https://img.shields.io/badge/verified-2026--10--14-6e7781) [![stable a4e75b18](https://img.shields.io/badge/stable-a4e75b18-6e7781)](https://github.com/rebaserHEAD/NexusForever/commit/a4e75b18)
 
 This guide gets you running GM commands against a local world server without a client in the loop, by hand or from a script. The message format and the rules the console follows are on [Web console](Web-console).
 
-> **Important:** The console asks for no login, and every command it runs has every permission. Keep port 5000 on localhost. Under the Aspire host it already is.
+> [!WARNING]
+> The console asks for no login, and every command it runs has every permission. Keep port 5000 on localhost. Under the Aspire host it already is.
 
 ## What you'll have
 
 A page in your browser, or a few lines of PowerShell, that runs any chat command on the server, as any character who's online.
 
-## Open the console
+## Use the page
+
+### Open the console
 
 Start the stack ([Running it locally](Running-it-locally)), then open `http://localhost:5000/console.html`. The page connects by itself when it loads.
 
-Type a command in the command box and press Enter. Write it as you would in chat, without the `!`. Replies land in the log above the box, marked `info` or `error`.
+Type a command in the command box and press <kbd>Enter</kbd>. Write it as you would in chat, without the `!`. Replies land in the log above the box, marked `info` or `error`.
 
-Start with `help`. It lists the command categories, and `help <category>` shows what's inside one.
+> [!TIP]
+> Start with `help`. It lists the command categories, and `help <category>` shows what's inside one.
 
-> **Note:** Most commands answer nothing when they succeed. Silence after a command is the normal result, and the proof of what it did is in the world server log, the database or the game.
+> [!NOTE]
+> Most commands answer nothing when they succeed. Silence after a command is the normal result, and the proof of what it did is in the world server log, the database or the game.
 
-## Run a command as a character
+### Run a command as a character
 
 Most of the useful commands act on a character: achievements, quests, items, teleports and so on. For those:
 
@@ -38,7 +42,7 @@ quest achieve 3165
 teleport name <zone name>
 ```
 
-## Make an account
+### Make an account
 
 Account commands need no character. Leave the box empty and run:
 
