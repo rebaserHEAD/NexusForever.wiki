@@ -13,6 +13,7 @@
 
 - [Server architecture](Server-architecture)
 - [Login handshake](Login-handshake)
+- [Game tables](Game-tables)
 - [Branches and workflow](Branches-and-workflow)
 - [Galactic Archive](Galactic-Archive)
 - [Account entitlements](Account-entitlements)
@@ -20,6 +21,7 @@
 **Reference**
 
 - [Processes and projects](Server-architecture-processes-and-projects)
+- [File formats](Game-tables-file-formats)
 - [Web console](Web-console)
 - [Galactic Archive messages and storage](Galactic-Archive-messages-and-storage)
 
