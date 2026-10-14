@@ -1,4 +1,8 @@
-The Galactic Archive is the game's lore encyclopedia: articles about the creatures, places and people of Nexus, each made of up to 16 entries that fill in as you play. On `stable`, articles and entries unlock when a character completes an achievement or hands in a quest, the state is saved per character, and it survives world changes and restarts.
+**Status:** committed\
+**Verified:** 2026-10-14 against `stable` @ `a4e75b18` and the archive run of 2026-10-13\
+**Scope:** how the archive unlocks, saves and resends articles. The wire and table layouts are on [Galactic Archive messages and storage](Galactic-Archive-messages-and-storage).
+
+The Galactic Archive is the game's lore encyclopedia: articles about the creatures, places and people of Nexus, each made of up to 16 entries that fill in as you play. On `stable`, articles and entries unlock when a character completes an achievement or hands in a quest, and the state is saved per character and survives world changes and restarts.
 
 Upstream: [#587](https://github.com/NexusForever/NexusForever/pull/587) corrects the packet models and [#588](https://github.com/NexusForever/NexusForever/pull/588) adds the feature on top of it. Both are open.
 
@@ -9,119 +13,73 @@ Upstream: [#587](https://github.com/NexusForever/NexusForever/pull/587) corrects
 - **The panel's Updated Articles count** includes every article holding an unlocked entry the player hasn't read yet, so it drops as they open them.
 - **A title,** for the two articles that carry one, once every entry in the article is unlocked.
 
-## How it hooks into the server
+## Vocabulary
+
+| Term | Meaning |
+|---|---|
+| Article | One page of the archive, a row of `ArchiveArticle` |
+| Entry | One section of an article, a row of `ArchiveEntry` |
+| Slot | An entry's position in its article, 0 to 15. An entry can sit in more than one article, in a different slot in each |
+| Unlock rule | A row of `ArchiveEntryUnlockRule`: one entry, and the achievements, quests or path missions that open it |
+| Flag words | The two 32-bit words the server keeps per article: what's unlocked, and what's been read |
+
+## How the pieces hook together
 
 ```mermaid
 flowchart TD
-    QC["QuestManager.QuestComplete<br/>(quest handed in)"] -->|quest id| UR
-    AC["CharacterAchievementManager.CompleteAchievement"] -->|achievement id| UR
-    UR["GalacticArchiveManager.UpdateUnlockRule"] -->|look up| IDX["GlobalGalacticArchiveManager<br/>rule index"]
-    IDX -->|article and slot mask| UL["ArchiveArticle.Unlock"]
-    UL -->|ServerGalacticArchiveUpdate| CL["Client"]
-    UL -->|next character save| DB[("character_archive_article")]
-    CU["ClientGalacticArchiveUnlock"] --> UA["GalacticArchiveManager.UnlockArticle"] --> UL
-    CV["ClientGalacticArchiveViewed"] --> VA["GalacticArchiveManager.ViewArticle"] -->|next character save| DB
-    WE["Player enters a world"] --> SI["GalacticArchiveManager.SendInitialPackets"] -->|one update per stored article| CL
+    QC["Quest handed in"] -->|quest id| UR["Unlock rule lookup"]
+    AC["Achievement completed"] -->|achievement id| UR
+    UR --> IDX["Rule index"]
+    IDX -->|article, slots| UL["Article unlock"]
+    UL -->|update| CL["Client"]
+    UL -->|character save| DB[("Saved rows")]
+    CU["Client unlock or view"] --> UL
+    WE["World entry"] -->|every stored article| CL
 ```
 
-In words:
-
-1. **At start-up,** `GlobalGalacticArchiveManager` reads three game tables and builds an index: for each achievement or quest, which entry slots in which articles it opens.
-2. **When a character completes an achievement or hands in a quest,** the hook at the end of that code asks the index what opens, and `GalacticArchiveManager` unlocks it and sends the client one update per article that changed.
-3. **When the client unlocks or reads an article itself,** it applies the change first and then tells the server, which records it and sends nothing back.
+1. **At start-up,** the server reads the three archive tables and builds an index: for each achievement or quest, which slots in which articles it opens.
+2. **When a character completes an achievement or hands in a quest,** a hook at the end of that code asks the index what opens. The server unlocks it and sends the client one update per article that changed.
+3. **When the client unlocks or reads an article itself,** it has already applied the change, so it tells the server, which records it and sends nothing back.
 4. **After every world entry,** the server sends every stored article again, because the client empties its archive on each world change.
 5. **Changes are saved** with the rest of the character, writing only the words that changed.
 
-## The unlock rules
+## Why it's shaped this way
 
-Each row of `ArchiveEntryUnlockRule` ties one archive entry to up to six objects of one type:
+**The server decides unlocks.** The client applies its own unlocks and views locally, but only the server sees an achievement complete or a quest handed in. So the server owns the state, and the client's two messages are reports, not requests.
 
-| Rule type | Value | Fires when |
-|---|---|---|
-| Achievement | 0 | The achievement is completed |
-| Path mission | 1 | Never yet; see [What isn't covered](#what-isnt-covered) |
-| Quest | 2 | The quest is handed in. Achieving its objectives isn't enough |
+**Every update is absolute.** Each update carries both whole flag words for its article, and the client replaces its copy. There's no delta and no "clear this bit", so a resend can never get the client out of step.
 
-Any one of a rule's objects satisfies it, and an entry with several rules opens when any of them fires. No rule in the table asks for all of its objects at once. If one ever does, the server warns at start-up and skips it.
+**A quest counts when it's handed in, not when its objectives are done.** The hook sits at the end of the hand-in code, after the quest is marked complete, so achieving the objectives alone opens nothing.
 
-The index maps each entry to its slot in every article that holds it. An entry can sit in more than one article, so one completion can open slots in several articles at once. 847 of the table's 867 rules end up in the index; the other 20 point at entries that aren't in any article, and a Debug line counts them.
+**Rules are OR-ed and never take bits away.** Any one object in a rule satisfies it, and an entry with several rules opens on whichever fires first. Once a slot is set, no rule clears it. That's why unlocking is idempotent: a second completion that opens the same slot changes nothing and sends nothing.
 
-Two flags in the tables matter on the server:
-
-- **An entry flagged to unlock with its article** opens the first time the article does, whatever unlocked it.
-- **An article flagged against client unlocks** is refused when the client asks for it. No article in the shipped table carries the flag.
-
-## On the wire
-
-Four opcodes belong to the archive:
-
-| Opcode | Message | Direction | Handled |
-|---|---|---|---|
-| `0x0102` | `ServerGalacticArchiveRefresh` | Server to client | Not sent |
-| `0x0103` | `ClientGalacticArchiveUnlock` | Client to server | Yes |
-| `0x0104` | `ServerGalacticArchiveUpdate` | Server to client | Yes |
-| `0x0105` | `ClientGalacticArchiveViewed` | Client to server | Yes |
-
-**The article id is 14 bits** in all three messages that carry it. Before [#587](https://github.com/NexusForever/NexusForever/pull/587) the models read and wrote it as 32 bits, which pushed both flag words in the update 18 bits out of place.
-
-`ServerGalacticArchiveUpdate` carries the article id and two 32-bit words, and it's absolute: the client replaces its copy of both words with what you send. Never send a delta.
-
-| Bits of the unlocked word | Meaning |
-|---|---|
-| 0 to 15 | The article's entry slots. Bit N is the entry in slot N of the article's row (`ArchiveEntryId00` to `ArchiveEntryId15`), by position, not by entry id |
-| 16 to 29 | Unused; the server writes zero |
-| 30 | The article has been viewed |
-| 31 | The article is unlocked. Without it, the client doesn't list the article at all |
-
-The viewed word records what the player has read. Each time they open the article, it takes every bit set in the unlocked word, plus bit 30.
-
-When the player opens an article, the client sets `viewed = viewed | unlocked | bit 30` and `unlocked = unlocked | bit 30`, then sends `ClientGalacticArchiveViewed`. The server applies exactly the same two assignments. If the words on both sides didn't end up equal, the client would keep sending it.
-
-### A worked example
-
-Achievement 1385 opens the entries in slots 0 and 1 of article 11. Granting it creates the article with an unlocked word of `0x80000003`: bit 31 for the article, plus bits 0 and 1. Opening the article in the panel turns both words into `0xC0000003`.
-
-## Persistence
-
-One row per character and article, in the character database:
-
-| Column | Type | Holds |
-|---|---|---|
-| `id` | `bigint(20) unsigned` | The character id; deleting the character deletes its rows |
-| `articleId` | `smallint(5) unsigned` | The article id |
-| `unlockedFlags` | `int(10) unsigned` | The unlocked word, exactly as sent |
-| `viewedFlags` | `int(10) unsigned` | The viewed word, exactly as sent |
-
-The table is `character_archive_article`, keyed on `id` and `articleId`, created by the `GalacticArchive` migration.
+**The view rule mirrors the client exactly.** When the player opens an article, the client marks it read and then reports it. The server applies the same change to its own words. If the two sides ended up different, the client would keep reporting the view.
 
 ## What isn't covered
 
 - **Path missions.** Their rules are in the index, but nothing on `game_rework` completes a path mission yet, so they never fire. Adding them is one more hook beside the quest and achievement ones.
 - **Backfill.** A character only picks up articles from completions after the feature landed. Achievements and quests finished earlier don't count.
 - **A GM command for the archive.** Commands need a new permission, and that needs a migration of the auth database.
-- **The title reward in game.** The code grants it, but only two articles carry one and nothing we could trigger completes either of them.
+- **The title reward in game.** The code grants it, but only two articles carry one, and nothing we could trigger completes either of them.
 
 ## How it was verified
 
-On a local server, from a Debug build:
+On a local server, from a Debug build, with the method on [Verifying a feature](Verifying-a-feature):
 
-- Start-up logged 251 articles and 847 rules.
-- Granting every achievement that unlocks something (180 of them, from the [web console](Web-console)) unlocked 134 articles, and every saved word matched the prediction built from the tables. [How we verify a feature](How-we-verify-a-feature) walks through that run.
-- Two quest hand-ins in game updated the expected articles to the predicted words.
-- The panel's count of updated articles matched the database, and an article opened in the panel stayed read across world changes.
-- After a server restart and a fresh login, the stored articles came back on world entry.
-
-## Where it lives
-
-| Piece | Location |
+| Check | Result |
 |---|---|
-| Rule index | `NexusForever.Game/GalacticArchive/GlobalGalacticArchiveManager.cs` |
-| Per-character state | `NexusForever.Game/Entity/GalacticArchiveManager.cs`, `ArchiveArticle.cs` |
-| Interfaces | `NexusForever.Game.Abstract/Entity/IGalacticArchiveManager.cs`, `IArchiveArticle.cs`, `NexusForever.Game.Abstract/GalacticArchive/IGlobalGalacticArchiveManager.cs` |
-| Flags and rule types | `NexusForever.Game.Static/GalacticArchive/` |
-| Packet handlers | `NexusForever.WorldServer/Network/Message/Handler/GalacticArchive/` |
-| Packet models | `NexusForever.Network.World/Message/Model/GalacticArchive/` |
-| Database model and migration | `NexusForever.Database.Character/Model/CharacterArchiveArticleModel.cs`, `Migrations/20261014021019_GalacticArchive.cs` |
+| Start-up | 251 articles and 847 unlock rules loaded |
+| 180 `achievement grant` commands, every achievement that unlocks something | 134 articles saved, every word matching the prediction from the tables |
+| Two quest hand-ins in game | The expected articles updated to the predicted words |
+| The archive panel | Its updated count matched the saved rows, and read state held across world changes |
+| A server restart and a fresh login | The stored articles came back on world entry |
+
+## Where the code lives
+
+| Piece | Path |
+|---|---|
+| Rule index | `Source/NexusForever.Game/GalacticArchive/GlobalGalacticArchiveManager.cs` |
+| Per-character state | `Source/NexusForever.Game/Entity/GalacticArchiveManager.cs`, `Source/NexusForever.Game/Entity/ArchiveArticle.cs` |
 | Hooks | the end of `QuestManager.QuestComplete` and of `CharacterAchievementManager.CompleteAchievement` |
 
-All paths are under `Source/`.
+The messages, flag words, table and the rest of the code map are on [Galactic Archive messages and storage](Galactic-Archive-messages-and-storage).
