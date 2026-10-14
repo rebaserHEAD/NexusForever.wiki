@@ -1,4 +1,4 @@
-![design, discussion](https://img.shields.io/badge/design-discussion-d4a72c) ![verified 2026-10-14](https://img.shields.io/badge/verified-2026--10--14-6e7781) [![game_rework f9bb26ef](https://img.shields.io/badge/game__rework-f9bb26ef-6e7781)](https://github.com/NexusForever/NexusForever/commit/f9bb26ef) [![stable a4e75b18](https://img.shields.io/badge/stable-a4e75b18-6e7781)](https://github.com/rebaserHEAD/NexusForever/commit/a4e75b18)
+![design, discussion](https://img.shields.io/badge/design-discussion-d4a72c) ![verified 2026-10-14](https://img.shields.io/badge/verified-2026--10--14-6e7781) [![game_rework f9bb26ef](https://img.shields.io/badge/game__rework-f9bb26ef-6e7781)](https://github.com/NexusForever/NexusForever/commit/f9bb26ef) [![stable 36921cd6](https://img.shields.io/badge/stable-36921cd6-6e7781)](https://github.com/rebaserHEAD/NexusForever/commit/36921cd6)
 
 What the fork builds next on `game_rework`, what it leaves alone, and why. The order of what's next is where we're leaning, not a commitment, and it changes as we learn. How each piece gets built and checked is on the guide pages.
 
@@ -70,7 +70,7 @@ Duels, PvP flags, challenges, hazards and most path missions have the same shape
 
 Where we're leaning:
 
-1. **Player-to-player trading.** Complete packet models, no server code, no table work and no combat. With the base entitlements in place, the client already opens the trade window and sends the first request. Two clients run side by side on one machine, so it can be checked locally.
+1. **Player-to-player trading.** Complete packet models, no server code, no table work and no combat. With the base entitlements in place, the client already opens the trade window and sends the first request. Two clients run side by side on one machine, so it can be checked locally. Built and waiting on its in-game test: [Trading design](Trading-design).
 2. **Reward tracks.** About the archive's size, and checkable the same way, though nothing in play earns track points yet.
 3. **Tradeskills and crafting.** The big one, and the one with the largest effect on content.
 
@@ -92,6 +92,12 @@ Where we're leaning:
 | [Web console](Web-console) commands as a character | [![#589](https://img.shields.io/github/pulls/detail/state/NexusForever/NexusForever/589?label=%23589)](https://github.com/NexusForever/NexusForever/pull/589) |
 | [Account entitlements](Account-entitlements) | [![#590](https://img.shields.io/github/pulls/detail/state/NexusForever/NexusForever/590?label=%23590)](https://github.com/NexusForever/NexusForever/pull/590) |
 
+### In progress
+
+| Feature | State |
+|---|---|
+| [Trading design](Trading-design) | Built on its own branches, not yet run in game or on `stable` |
+
 ### Verification status
 
 | Claim | Basis |
@@ -100,12 +106,12 @@ Where we're leaning:
 | **The stay-out list** | Read from the expedition and loot branches' diffs against `game_rework`, 2026-10-13 |
 | **Open ground** | Packet models with no references in the server code, checked against upstream's open pull requests |
 | **Trading reaches the client's first request** | Seen in game, 2026-10-14 |
+| **Trading itself** | Built and compiled, not yet run |
 | **Reward tracks' size** | Scoped from the code and tables, not built |
 
 ### Open questions
 
 - When the expedition branch merges back into `game_rework`, the stay-out list dissolves, and this page needs rewriting.
-- Whether trading or reward tracks goes first.
 
 ### Upstream surface
 

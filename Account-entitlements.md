@@ -52,7 +52,7 @@ When a character loads, the server adds any of these it doesn't already hold, ea
 On a local server, with both test accounts' entitlements cleared first:
 
 - Both characters were given the seven entitlements when they logged in, and the rows saved cleanly.
-- The trade window now gets past the client's check, and the client sends `ClientP2PTradingInitiateTrade`. The server doesn't handle trading yet, so that's as far as a trade goes for now.
+- The trade window now gets past the client's check, and the client sends `ClientP2PTradingInitiateTrade`. The server doesn't handle trading yet, so that's as far as a trade goes for now; [Trading design](Trading-design) is the work in progress.
 
 Not watched yet: a character levelling past 20 with the cap lifted.
 
