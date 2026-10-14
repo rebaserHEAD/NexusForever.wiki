@@ -1,6 +1,6 @@
 On `stable`, every character holds the seven base entitlements the client expects of a full account. Without them, the client treats the player as a trial account: the trade window and the marketplace won't open, and level and currency are capped.
 
-Upstream: not offered yet. On a stock `game_rework` server, every account looks like a trial account to the client.
+Upstream: [#590](https://github.com/NexusForever/NexusForever/pull/590), open. On a stock `game_rework` server, every account looks like a trial account to the client.
 
 ## What a trial account means to the client
 

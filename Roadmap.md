@@ -58,7 +58,7 @@ And one habit for every feature: check its packet models before building on them
 
 - **[Galactic Archive](Galactic-Archive).** On `stable`; upstream [#587](https://github.com/NexusForever/NexusForever/pull/587) and [#588](https://github.com/NexusForever/NexusForever/pull/588).
 - **[Web console](Web-console) commands as a character.** On `stable`; upstream [#589](https://github.com/NexusForever/NexusForever/pull/589).
-- **[Account entitlements](Account-entitlements).** Every character gets the base set of a full account, so the client no longer treats it as a trial account. On `stable`; not offered upstream yet.
+- **[Account entitlements](Account-entitlements).** Every character gets the base set of a full account, so the client no longer treats it as a trial account. On `stable`; upstream [#590](https://github.com/NexusForever/NexusForever/pull/590).
 
 ## Next, in the order we're leaning
 

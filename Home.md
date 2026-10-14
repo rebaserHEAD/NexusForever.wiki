@@ -10,7 +10,7 @@ We track upstream's active development branch, `game_rework`, build features on 
 |---|---|---|
 | [Galactic Archive](Galactic-Archive): articles unlock from achievements and quests, saved per character | Yes | [#587](https://github.com/NexusForever/NexusForever/pull/587) and [#588](https://github.com/NexusForever/NexusForever/pull/588), open |
 | [Web console](Web-console) commands can run as an online character | Yes | [#589](https://github.com/NexusForever/NexusForever/pull/589), open |
-| [Account entitlements](Account-entitlements): every character gets the base set of a full account, so trading and the marketplace open | Yes | Not offered yet |
+| [Account entitlements](Account-entitlements): every character gets the base set of a full account, so trading and the marketplace open | Yes | [#590](https://github.com/NexusForever/NexusForever/pull/590), open |
 | The game listeners bind to loopback in the Aspire host | Yes | Kept local |
 
 ## Where to start
