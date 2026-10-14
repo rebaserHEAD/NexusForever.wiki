@@ -40,6 +40,7 @@ Steps to a goal.
 
 Why things are the way they are.
 
+- [Server architecture](Server-architecture) - nine processes, three client connections, the broker, and the one thread that runs the game.
 - [Branches and workflow](Branches-and-workflow) - why the fork runs a clean line for upstream beside a line to play on.
 - [Galactic Archive](Galactic-Archive) - how articles unlock, save and come back after a world change.
 - [Account entitlements](Account-entitlements) - why every account looked like a trial, and the base set that fixes it.
@@ -48,6 +49,7 @@ Why things are the way they are.
 
 Facts to look up.
 
+- [Server architecture processes and projects](Server-architecture-processes-and-projects) - every process's ports, databases and queue, start order, config keys, project layers.
 - [Web console](Web-console) - endpoints, message format, which commands need a character, replies.
 - [Galactic Archive messages and storage](Galactic-Archive-messages-and-storage) - rule types, opcodes, the two flag words, the saved table.
 

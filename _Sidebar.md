@@ -10,12 +10,14 @@
 
 **Explanation**
 
+- [Server architecture](Server-architecture)
 - [Branches and workflow](Branches-and-workflow)
 - [Galactic Archive](Galactic-Archive)
 - [Account entitlements](Account-entitlements)
 
 **Reference**
 
+- [Processes and projects](Server-architecture-processes-and-projects)
 - [Web console](Web-console)
 - [Galactic Archive messages and storage](Galactic-Archive-messages-and-storage)
 
