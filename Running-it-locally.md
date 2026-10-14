@@ -1,15 +1,18 @@
-**Status:** committed\
+![guide, committed](https://img.shields.io/badge/guide-committed-2ea44f)\
 **Verified:** 2026-10-14 against `stable` @ `a4e75b18` and a local start on Windows 11
 
 This guide takes you from a fresh clone to a character standing in the world, all on one Windows machine.
 
-> **Important:** Run the server from `stable`, or from a branch that carries the loopback change. Upstream's Aspire host binds the three game listeners to every network interface, and the world server's web console has no login. See [Keep it on your machine](#keep-it-on-your-machine).
+> [!WARNING]
+> Run the server from `stable`, or from a branch that carries the loopback change. Upstream's Aspire host binds the three game listeners to every network interface, and the world server's web console has no login. See [Keep it on your machine](#keep-it-on-your-machine).
 
-## What you'll have
+## Before you start
+
+### What you'll have
 
 All nine server processes running on your machine, with MySQL and RabbitMQ in Docker, an account that can use GM commands, and the 16042 client logged in to it.
 
-## How it works
+### How it works
 
 The solution ships an Aspire host that does the orchestration. When it starts, it:
 
@@ -19,7 +22,7 @@ The solution ships an Aspire host that does the orchestration. When it starts, i
 
 The client opens exactly three connections, in order: STS, then Auth, then World. Everything else talks over the broker. The ports are under [Quick reference](#quick-reference).
 
-## What you need
+### What you need
 
 - Windows 10 or 11.
 - The [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
@@ -28,9 +31,12 @@ The client opens exactly three connections, in order: STS, then Auth, then World
 - A clone of upstream's [world database](https://github.com/NexusForever/NexusForever.WorldDatabase). Strictly optional, but it holds the spawns and other world content, so without it the world is empty.
 - About 4 GB of free disk for the extracted tables and maps.
 
-Upstream's [server setup guide](https://www.emulator.ws/installation/server-guide) covers a native install without Docker. If you go that way, note this branch needs ten config files where the guide lists seven.
+> [!NOTE]
+> Upstream's [server setup guide](https://www.emulator.ws/installation/server-guide) covers a native install without Docker. If you go that way, this branch needs ten config files where the guide lists seven.
 
-## Build
+## Set up
+
+### Build
 
 Clone the fork, switch to `stable` and build the solution:
 
@@ -41,9 +47,10 @@ git switch stable
 dotnet build Source\NexusForever.slnx
 ```
 
-Keep the Debug build while you work. It's the only build that checks each game table model against the file it reads, so a layout mistake shows up at start-up instead of as quietly wrong data later.
+> [!TIP]
+> Keep the Debug build while you work. It's the only build that checks each game table model against the file it reads, so a layout mistake shows up at start-up instead of as quietly wrong data later.
 
-## Extract the game tables and maps
+### Extract the game tables and maps
 
 The server reads three things out of the client: the game tables (`.tbl`), the text tables (`.bin`) and a map file per world (`.nfmap`). `NexusForever.MapGenerator` produces all three.
 
@@ -57,9 +64,10 @@ The server reads three things out of the client: the game tables (`.tbl`), the t
 
    `-e` extracts the tables into `<output folder>\tbl` and `-g` generates the maps into `<output folder>\map`. Expect about four minutes and around 3 GB of maps.
 
-> **Note:** Extraction doesn't truncate files that already exist. Point it at an empty folder when you extract again.
+> [!NOTE]
+> Extraction doesn't truncate files that already exist. Point it at an empty folder when you extract again.
 
-## Write the configs
+### Write the configs
 
 Each server reads a JSON config from the folder its executable runs in, and only the `.example.json` files ship. In each project's `bin\Debug\net10.0` folder, copy the example to the same name without `.example`:
 
@@ -82,7 +90,9 @@ Leave the network, database and broker settings alone: the host's environment va
 - **Map path.** In `WorldServer.json`, set `Realm:Map:MapPath` to your `map` folder.
 - **World database.** In `AspireMigrations.json`, set `WorldDatabase:Path` to your clone of the world database.
 
-## Start the stack
+## Run
+
+### Start the stack
 
 Start Docker Desktop and wait until `docker version` shows a server. Then, from the repository root:
 
@@ -100,9 +110,10 @@ The variables run the Aspire dashboard over plain HTTP on localhost, so you don'
 
 The host prints a login link for the dashboard, and every server's console output shows up there. The first start takes a couple of minutes once the container images are down.
 
-Expect two world database files to fail. On `game_rework`, 28 of the 30 import, and `Evil from the Ether.sql` and `New Player Experience.sql` fail with "Table 'worlddb.entity_script' doesn't exist", because they're written for upstream's expedition branch.
+> [!NOTE]
+> Two world database files fail on `game_rework`, and that's expected. 28 of the 30 import; `Evil from the Ether.sql` and `New Player Experience.sql` fail with "Table 'worlddb.entity_script' doesn't exist", because they're written for upstream's expedition branch.
 
-## Make an account
+### Make an account
 
 Open the web console at `http://localhost:5000/console.html` and run:
 
@@ -114,7 +125,7 @@ Give the account a role. On a fresh database the default `Player` role holds no 
 
 There's nothing else to set up on the account. On `stable`, each character gets the base entitlements of a full account when it loads, so the client doesn't treat it as a trial account ([Account entitlements](Account-entitlements)).
 
-## Launch the client
+### Launch the client
 
 Launch the client with `NexusForever.ClientConnector`, which builds with the rest of the solution. Run it with the client's `Client64` folder as the working directory:
 
@@ -125,17 +136,20 @@ Set-Location "<client folder>\Client64"
 
 The first time, it asks for a host name (`127.0.0.1`) and a language (`en`) and saves them to `config.json` in that folder. After that it starts `WildStar64.exe` pointed at your server.
 
-> **Important:** A shortcut with the server address on it won't work. The client only connects straight to a server when its command line begins with `/auth`, with no program name in front, and neither a shortcut nor a normal command line can produce that. Otherwise the client starts the old launcher, which tries the retired patch server and quits.
+> [!IMPORTANT]
+> A shortcut with the server address on it won't work. The client only connects straight to a server when its command line begins with `/auth`, with no program name in front, and neither a shortcut nor a normal command line can produce that. Otherwise the client starts the old launcher, which tries the retired patch server and quits.
 
 If the client still opens the launcher, check the file times in `Patch\`. The client compares each data index's modified time against the time `Patch.index` records for it. A copy unpacked from a zip can come out hours off, because zip stores local time with no time zone. Use a copy that kept its original file times.
 
-## Leave the tutorial
+### Leave the tutorial
 
 A new character starts in the tutorial, and the tutorial is empty on `game_rework`: terrain, but no content. Its scripting lives on upstream's expedition branch.
 
 Type `!teleport name <zone name>` in chat to leave. The three continent worlds the example config precaches (22, 51 and 1061) hold most of the imported spawns.
 
-## Keep the logs on disk
+## Look after it
+
+### Keep the logs on disk
 
 Under Aspire, server output goes to the dashboard only. To keep it on disk as well, add a file target to the `nlog.config` in each server's output folder:
 
@@ -148,11 +162,11 @@ Then change the rule to `writeTo="console,file"`. A build can copy the stock `nl
 
 Two noisy patterns are healthy: the world server logs a connect and disconnect from `127.0.0.1` every 15 seconds, which is Aspire checking the port, and the friendship server logs a database job several times a second at Debug.
 
-## Stop the stack
+### Stop the stack
 
-Press Ctrl+C in the host's window, then check `docker ps`. A host that gets killed instead of stopped leaves its containers running. Remove any leftover `mysql`, `rmq` and `phpmyadmin` containers before the next start, so two MySQL servers never share the data volume.
+Press <kbd>Ctrl</kbd>+<kbd>C</kbd> in the host's window, then check `docker ps`. A host that gets killed instead of stopped leaves its containers running. Remove any leftover `mysql`, `rmq` and `phpmyadmin` containers before the next start, so two MySQL servers never share the data volume.
 
-## Start from scratch
+### Start from scratch
 
 Stop the stack, then remove the database volume:
 
@@ -162,7 +176,7 @@ docker volume rm mysql-data
 
 The next start migrates and imports again, and you make your account again.
 
-## Keep it on your machine
+### Keep it on your machine
 
 Nothing in this stack is built to face the internet. Keep every listener on loopback, and don't forward any of its ports.
 
@@ -187,15 +201,15 @@ Nothing in this stack is built to face the internet. Keep every listener on loop
 
 | Process | Listens on |
 |---|---|
-| STS server | `127.0.0.1:6600` |
-| Auth server | `127.0.0.1:23115` |
-| World server | `127.0.0.1:24000`, and `http://localhost:5000` for the web console |
-| Character API | `localhost:4000` |
-| Account API | `localhost:4001` |
-| Chat, group, friendship and character servers | The message broker only |
+| **STS server** | `127.0.0.1:6600` |
+| **Auth server** | `127.0.0.1:23115` |
+| **World server** | `127.0.0.1:24000`, and `http://localhost:5000` for the web console |
+| **Character API** | `localhost:4000` |
+| **Account API** | `localhost:4001` |
+| **Chat, group, friendship and character servers** | The message broker only |
 
 | Thing | Where |
 |---|---|
-| Aspire dashboard | The login link the host prints at start-up |
-| Web console | `http://localhost:5000/console.html` |
-| Database volume | `mysql-data` |
+| **Aspire dashboard** | The login link the host prints at start-up |
+| **Web console** | `http://localhost:5000/console.html` |
+| **Database volume** | `mysql-data` |
