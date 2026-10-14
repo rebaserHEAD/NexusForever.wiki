@@ -58,10 +58,10 @@ And one habit for every feature: check its packet models before building on them
 
 - **[Galactic Archive](Galactic-Archive).** On `stable`; upstream [#587](https://github.com/NexusForever/NexusForever/pull/587) and [#588](https://github.com/NexusForever/NexusForever/pull/588).
 - **[Web console](Web-console) commands as a character.** On `stable`; upstream [#589](https://github.com/NexusForever/NexusForever/pull/589).
+- **[Account entitlements](Account-entitlements).** Every character gets the base set of a full account, so the client no longer treats it as a trial account. On `stable`; not offered upstream yet.
 
 ## Next, in the order we're leaning
 
-1. **Account entitlements.** The client refuses trading and the marketplace for an account without the economy participation entitlement, and nothing on the server grants it. A small fix gives every account the base set.
-2. **Player-to-player trading.** Complete packet models, no server code, no table work and no combat. Two clients run side by side on one machine, so it can be checked locally.
-3. **Reward tracks.** About the archive's size, and checkable the same way, though nothing in play earns track points yet.
-4. **Tradeskills and crafting.** The big one, and the one with the largest effect on content.
+1. **Player-to-player trading.** Complete packet models, no server code, no table work and no combat. With the entitlements in place the client already opens the trade window and sends the first request. Two clients run side by side on one machine, so it can be checked locally.
+2. **Reward tracks.** About the archive's size, and checkable the same way, though nothing in play earns track points yet.
+3. **Tradeskills and crafting.** The big one, and the one with the largest effect on content.

@@ -110,6 +110,8 @@ account create you@example.com <password> Administrator
 
 Give the account a role. On a fresh database the default `Player` role holds no permissions, so an account without one can't run a single command from chat. The starter account that `AccountCreation` in `AspireMigrations.json` makes has no role either.
 
+There's nothing else to set up on the account. On `stable`, each character gets the base entitlements of a full account when it loads, so the client doesn't treat it as a trial account. See [Account entitlements](Account-entitlements).
+
 ## 6. Launch the client
 
 Launch the client with `NexusForever.ClientConnector`, which builds with the rest of the solution. Run it with the client's `Client64` folder as the working directory:

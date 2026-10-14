@@ -13,4 +13,5 @@
 
 **Features**
 
+- [Account entitlements](Account-entitlements)
 - [Galactic Archive](Galactic-Archive)
