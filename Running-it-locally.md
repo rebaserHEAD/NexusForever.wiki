@@ -1,5 +1,4 @@
-![guide, committed](https://img.shields.io/badge/guide-committed-2ea44f)\
-**Verified:** 2026-10-14 against `stable` @ `a4e75b18` and a local start on Windows 11
+![guide, committed](https://img.shields.io/badge/guide-committed-2ea44f) ![verified 2026-10-14](https://img.shields.io/badge/verified-2026--10--14-6e7781) [![stable a4e75b18](https://img.shields.io/badge/stable-a4e75b18-6e7781)](https://github.com/rebaserHEAD/NexusForever/commit/a4e75b18)
 
 This guide takes you from a fresh clone to a character standing in the world, all on one Windows machine.
 
@@ -10,7 +9,7 @@ This guide takes you from a fresh clone to a character standing in the world, al
 
 ### What you'll have
 
-All nine server processes running on your machine, with MySQL and RabbitMQ in Docker, an account that can use GM commands, and the 16042 client logged in to it.
+All nine server processes running on your machine, with MySQL and RabbitMQ in Docker, an account that can use GM commands, and the 16042 client logged in to it. The whole guide was last run end to end on Windows 11.
 
 ### How it works
 

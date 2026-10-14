@@ -1,5 +1,4 @@
-![index, committed](https://img.shields.io/badge/index-committed-2ea44f)\
-**Verified:** 2026-10-14 against `stable` @ `a4e75b18`
+![index, committed](https://img.shields.io/badge/index-committed-2ea44f) ![verified 2026-10-14](https://img.shields.io/badge/verified-2026--10--14-6e7781) [![stable a4e75b18](https://img.shields.io/badge/stable-a4e75b18-6e7781)](https://github.com/rebaserHEAD/NexusForever/commit/a4e75b18)
 
 This is a fork of [NexusForever](https://github.com/NexusForever/NexusForever), the WildStar server emulator written in C#. Like upstream, it supports client build 16042, the game's final patch. We track upstream's `game_rework`, build features on top of it, and offer the ones that fit back to upstream. Everything checked in game also lands on one branch, `stable`, so you can play on all of it while the pull requests wait.
 
