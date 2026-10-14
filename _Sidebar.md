@@ -15,6 +15,7 @@
 - [Login handshake](Login-handshake)
 - [Game tables](Game-tables)
 - [Branches and workflow](Branches-and-workflow)
+- [Upstream branches](Upstream-branches)
 - [Galactic Archive](Galactic-Archive)
 - [Account entitlements](Account-entitlements)
 
