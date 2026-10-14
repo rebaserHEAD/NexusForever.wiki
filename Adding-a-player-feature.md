@@ -79,6 +79,8 @@ In `Source/NexusForever.Game/Entity/`:
 1. The item class, with a nested save mask (`None`, `Create`, then a flag per saved field) and two constructors: one for a new item, one from the database model.
 2. The manager, constructed as `(IPlayer owner, CharacterModel model)`, building its items from the model's collection.
 
+That's the shape most of upstream's per-character managers have, and the one the archive uses. The newer ones are injected instead: registered with `AddTransient`, taken as a parameter on `Player`'s constructor, then set up with `.Initialise(this, model)` where the others are constructed. `CurrencyManager` is the example, and new work should follow it ([Contributing code patterns](Contributing-code-patterns#old-and-new)).
+
 > [!IMPORTANT]
 > In the constructor that loads from the database, reset the save mask to `None` at the end. Setting the fields through their setters marks them changed, and without the reset every loaded item is written back on every save.
 
@@ -99,9 +101,11 @@ Add a fifth, a call in `Update`, if the manager ticks.
 
 If the feature needs an index built from the game tables once, like the archive's unlock rules, give it a global manager:
 
-1. An interface in `Game.Abstract` and a `Singleton<T>` class in `Game`.
-2. Register it with `AddSingletonLegacy` in an `AddGame<Feature>` method, and call that from `AddGame`.
-3. Call its `Initialise` from `HostedService.StartAsync`, after anything it reads.
+1. An interface in `Game.Abstract` and a plain class in `Game`.
+2. Register it with `AddSingleton` in an `AddGame<Feature>` method, and call that from `AddGame`.
+3. Inject it into `HostedService` and call its `Initialise` from `StartAsync`, after anything it reads.
+
+Older global managers derive `Singleton<T>` and register with `AddSingletonLegacy` so `.Instance` keeps working; the archive's index is one of them. `ChatFormatManager` is the newer shape.
 
 ## The wire
 
@@ -130,7 +134,7 @@ Run [Verifying a feature](Verifying-a-feature). It catches the silent steps:
 - **Missing send:** the database is right, but the client shows nothing after a world change.
 - **Missing permission row:** the command is refused even from the web console.
 
-Then follow [Taking a change upstream](Taking-a-change-upstream) for the style, the branch and the pull request.
+Then follow [Taking a change upstream](Taking-a-change-upstream) for the branch and the pull request, and [Contributing code style](Contributing-code-style) for how the code should look.
 
 ## Troubleshooting
 
