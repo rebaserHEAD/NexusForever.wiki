@@ -1,4 +1,4 @@
-![reference, committed](https://img.shields.io/badge/reference-committed-2ea44f) ![verified 2026-10-14](https://img.shields.io/badge/verified-2026--10--14-6e7781) [![stable a4e75b18](https://img.shields.io/badge/stable-a4e75b18-6e7781)](https://github.com/rebaserHEAD/NexusForever/commit/a4e75b18)
+![reference, committed](https://img.shields.io/badge/reference-committed-2ea44f) ![verified 2026-10-14](https://img.shields.io/badge/verified-2026--10--14-6e7781) [![stable 36921cd6](https://img.shields.io/badge/stable-36921cd6-6e7781)](https://github.com/rebaserHEAD/NexusForever/commit/36921cd6)
 
 The Galactic Archive's unlock rule types, network messages, flag words and saved table. Why it works the way it does is on [Galactic Archive](Galactic-Archive).
 
@@ -18,7 +18,7 @@ The `ArchiveEntryUnlockRuleEnum` field of an `ArchiveEntryUnlockRule` row, read 
 |---|---|
 | **Rules in the table** | 867 |
 | **Rules in the index** | 847 |
-| **Rules skipped, entry in no article** | 20, counted at Debug |
+| **Rules skipped, entry in no article** | 20, counted in the start-up line |
 | **Objects per rule** | Up to 6, `Object00` to `Object05`; 0 is empty |
 | **Rule flag `0x01`, all objects required** | Set on no row. A row with it is skipped with a warning |
 

@@ -1,9 +1,9 @@
-![guide, committed](https://img.shields.io/badge/guide-committed-2ea44f) ![verified 2026-10-14](https://img.shields.io/badge/verified-2026--10--14-6e7781) [![stable a4e75b18](https://img.shields.io/badge/stable-a4e75b18-6e7781)](https://github.com/rebaserHEAD/NexusForever/commit/a4e75b18)
+![guide, committed](https://img.shields.io/badge/guide-committed-2ea44f) ![verified 2026-10-14](https://img.shields.io/badge/verified-2026--10--14-6e7781) [![stable 36921cd6](https://img.shields.io/badge/stable-36921cd6-6e7781)](https://github.com/rebaserHEAD/NexusForever/commit/36921cd6)
 
-This guide builds a per-character feature end to end: packets, game tables, saved state, the manager on the player, handlers and an optional GM command. It's the path the [Galactic Archive](Galactic-Archive) took, and titles and datacubes in upstream's code follow the same shape.
+This guide builds a per-character feature end to end: packets, game tables, saved state, the manager on the player, handlers and an optional GM command. It's the path the [Galactic Archive](Galactic-Archive) took, and upstream's `CurrencyManager` has the same manager shape.
 
 > [!IMPORTANT]
-> Four of the steps below compile fine on their own and fail silently when they're missing. They're marked, and [Check it](#check-it) is how you catch them.
+> Five of the steps below compile fine on their own and fail silently when they're missing. They're marked, and [Check it](#check-it) is how you catch them.
 
 ## Before you start
 
@@ -69,7 +69,7 @@ The design-time factory connects to MySQL to read the server version, so the dat
 
 In `Source/NexusForever.Game.Abstract/Entity/`:
 
-1. `I<Thing>.cs` for one item and `I<Thing>Manager.cs` for the manager. The manager extends `IDatabaseCharacter`, plus `IUpdate` if it needs ticking.
+1. `I<Thing>.cs` for one item and `I<Thing>Manager.cs` for the manager. The manager extends `IDatabaseCharacter`, plus `IUpdate` if it needs ticking, and declares `Initialise(IPlayer owner, CharacterModel model)`.
 2. A property for the manager on `IPlayer.cs`.
 
 ### The manager and its items
@@ -77,25 +77,27 @@ In `Source/NexusForever.Game.Abstract/Entity/`:
 In `Source/NexusForever.Game/Entity/`:
 
 1. The item class, with a nested save mask (`None`, `Create`, then a flag per saved field) and two constructors: one for a new item, one from the database model.
-2. The manager, constructed as `(IPlayer owner, CharacterModel model)`, building its items from the model's collection.
+2. The manager. It takes the services it needs through its constructor, in a `#region Dependency Injection`, and builds its items from the model's collection in `Initialise`.
+3. A registration for the manager, `AddTransient`, in `ServiceCollectionExtentions.cs` beside `CurrencyManager`'s.
 
-That's the shape most of upstream's per-character managers have, and the one the archive uses. The newer ones are injected instead: registered with `AddTransient`, taken as a parameter on `Player`'s constructor, then set up with `.Initialise(this, model)` where the others are constructed. `CurrencyManager` is the example, and new work should follow it ([Contributing code patterns](Contributing-code-patterns#old-and-new)).
+That's upstream's newer shape, and the one new work should follow. Most older managers, titles and datacubes among them, are built with `new XManager(this, model)` instead ([Contributing code patterns](Contributing-code-patterns#old-and-new)). The archive's managers moved to the newer shape after its in-game checks, so this shape is read from the code, not yet run.
 
 > [!IMPORTANT]
 > In the constructor that loads from the database, reset the save mask to `None` at the end. Setting the fields through their setters marks them changed, and without the reset every loaded item is written back on every save.
 
 ### Wire it into the player
 
-Four separate edits to `Source/NexusForever.Game/Entity/Player.cs`. **Each one compiles without the others.**
+Five separate edits to `Source/NexusForever.Game/Entity/Player.cs`. **Each one compiles without the others.**
 
 | Edit | Where | If you miss it |
 |---|---|---|
-| **The property** | Beside the other managers | Compile error |
-| **Construct it** | `Initialise`, beside `DatacubeManager` | A null reference inside `Save` |
+| **The property** | Beside the other managers, `{ get; }` | Compile error |
+| **Take it in the constructor** | A parameter on `Player`'s constructor, assigned beside `CurrencyManager` | A null reference at login |
+| **Initialise it** | `Initialise`, beside `CurrencyManager.Initialise` | *Silent:* nothing loads, then a null reference when the manager acts |
 | **Save it** | `Save(CharacterContext)` | *Silent:* changes are lost on relog |
 | **Send it** | `SendPacketsAfterAddToMap` | *Silent:* the client shows nothing |
 
-Add a fifth, a call in `Update`, if the manager ticks.
+Add a sixth, a call in `Update`, if the manager ticks.
 
 ### A global index, if you need one
 
@@ -105,7 +107,7 @@ If the feature needs an index built from the game tables once, like the archive'
 2. Register it with `AddSingleton` in an `AddGame<Feature>` method, and call that from `AddGame`.
 3. Inject it into `HostedService` and call its `Initialise` from `StartAsync`, after anything it reads.
 
-Older global managers derive `Singleton<T>` and register with `AddSingletonLegacy` so `.Instance` keeps working; the archive's index is one of them. `ChatFormatManager` is the newer shape.
+`ChatFormatManager` and the archive's index have this shape. Older global managers derive `Singleton<T>` and register with `AddSingletonLegacy` so `.Instance` keeps working.
 
 ## The wire
 
@@ -130,6 +132,7 @@ Send an update from the manager whenever its state changes, and the whole state 
 Run [Verifying a feature](Verifying-a-feature). It catches the silent steps:
 
 - **Missing include:** the feature is empty after a relog, though the rows are in the database.
+- **Missing initialise:** the feature is empty from the start, and the first change throws.
 - **Missing save:** the rows never appear.
 - **Missing send:** the database is right, but the client shows nothing after a world change.
 - **Missing permission row:** the command is refused even from the web console.
@@ -147,6 +150,7 @@ Then follow [Taking a change upstream](Taking-a-change-upstream) for the branch 
 | `Failed to read entire contents of packet` | The model reads fewer bits than the client sent | Check the field widths |
 | Every save rewrites every row | The save mask isn't reset after loading | Reset it at the end of the database constructor |
 | `dotnet ef` can't connect | The design-time factory needs a live MySQL | Point the world server's config at the running container |
+| Login fails resolving `Player` | The manager isn't registered | Register it with `AddTransient` |
 
 ## Quick reference
 
@@ -161,7 +165,8 @@ Then follow [Taking a change upstream](Taking-a-change-upstream) for the branch 
 | **Include** | `Database.Character/CharacterDatabase.cs` | Yes |
 | **Interfaces** | `Game.Abstract/Entity/`, `IPlayer.cs` | |
 | **Manager and items** | `Game/Entity/` | |
-| **Four player edits** | `Game/Entity/Player.cs` | Save and send |
+| **Manager registration** | `Game/Entity/ServiceCollectionExtentions.cs` | |
+| **Five player edits** | `Game/Entity/Player.cs` | Initialise, save and send |
 | **Global index** | `Game/<Feature>/`, `AddGame`, `HostedService.cs` | |
 | **Handlers** | `WorldServer/Network/Message/Handler/<Feature>/` | |
 | **Permission and its row** | `Game.Static/RBAC/Permission.cs`, `Database.Auth/AuthContext.cs` | The row |
