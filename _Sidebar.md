@@ -26,3 +26,4 @@
 **About this wiki**
 
 - [Documentation standards](Documentation-standards)
+- [House style](Documentation-standards-house-style)

@@ -61,7 +61,8 @@ What we intend to build.
 
 ### This wiki
 
-[Documentation standards](Documentation-standards) sets the page kinds, the status badge, and the house style. Read it before you write a page.
+- [Documentation standards](Documentation-standards) - page kinds, the status ladder and the header badges. Read it before you write a page.
+- [Documentation standards house style](Documentation-standards-house-style) - chapters, callouts, tables, diagrams, spelling and voice.
 
 ### What you bring
 
