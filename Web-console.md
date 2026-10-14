@@ -1,85 +1,90 @@
-The world server serves a small command console at `http://localhost:5000/console.html`. It takes the same commands as in-game chat, without the `!` in front, and it's the quickest way to drive a server without a client in the loop.
+**Status:** committed\
+**Verified:** 2026-10-14 against `stable` @ `a4e75b18`
 
-> **Important:** The console asks for no login, and every command it runs has every permission. Keep port 5000 on localhost. Under the Aspire host it already is; see [Running it locally](Running-it-locally#keep-it-on-your-machine).
+The world server's command console: its page, its socket and message format, and how it runs a command. To use it, see [Using the web console](Using-the-web-console).
 
-## Using the page
+## Endpoints
 
-The page connects by itself when it loads. Type a command in the command box and press Enter. Replies land in the log above it, marked `info` for normal output and `error` when the command failed.
-
-Start with `help`. It lists the command categories, and `help <category>` shows what's inside one.
-
-> **Note:** Most commands answer nothing when they succeed. Silence after a command is the normal result, and the proof of what it did is in the world server log, the database or the game.
-
-## Running a command as a character
-
-On `stable`, the console takes a character name alongside the command (upstream [PR #589](https://github.com/NexusForever/NexusForever/pull/589)). Put the name of an online character in the **Character** box, and the command runs as if that character had typed it in chat.
-
-Most of the useful commands need this. A whole category acts on a character when it's built around one: achievement, character, door, entitlement, entity, guild, house, item, map, movement, path, pet, quest, RBAC, reputation, story, teleport, title, and the generic unlocks. Leave the box empty, or name a character who isn't online, and those commands answer "Invalid target for this command!".
-
-A few details that save a round trip:
-
-- **The name is matched without regard to case.**
-- **The name is resolved when the command runs, not when you send it.** Commands queue up and run on the world thread, so a character who logs out in between gets you the same invalid target error.
-- **Names with a space are fine in the Character box.** A command's own parameters are split on single spaces, so a name with a space can't go there.
-
-### Examples
-
-With an online character, here called `Test Subject`, in the Character box:
-
-| Command | What it does |
+| Piece | Address |
 |---|---|
-| `achievement grant 1385` | Grants achievement 1385, as if it had been earned |
-| `quest add 3165` | Adds quest 3165 to the character |
-| `quest achieve 3165` | Completes every objective, so the quest is ready to hand in |
-| `teleport name <zone name>` | Moves the character to a zone, found by name |
-| `teleport location <id>` | Moves the character to a `WorldLocation2` entry |
+| The page | `http://localhost:5000/console.html` |
+| The socket | `ws://localhost:5000/ws/commands` |
 
-And without a character:
+Both are served by the world server's embedded web host. Under the Aspire host it listens on localhost. A world server started on its own takes `Urls` from `WorldServer.json`, and the example sets `http://0.0.0.0:5000`, every interface.
 
-| Command | What it does |
-|---|---|
-| `account create <email> <password> Administrator` | Creates an account. Give it a role, or it can't use commands in chat |
+## Messages
 
-## Sending commands from a script
+One JSON object per WebSocket text message, each way.
 
-The page is a thin client over a WebSocket at `ws://localhost:5000/ws/commands`, and anything that speaks WebSocket can drive it. Each message is one JSON object:
+| Direction | Field | Type | Meaning |
+|---|---|---|---|
+| To the server | `message` | string | The command, as typed in chat without the `!` |
+| To the server | `character` | string, optional | Run the command as this online character. On `stable` only ([#589](https://github.com/NexusForever/NexusForever/pull/589)) |
+| From the server | `text` | string | The reply |
+| From the server | `type` | string | `info` or `error` |
 
 ```json
 { "message": "achievement grant 1385", "character": "Test Subject" }
-```
-
-`character` is optional; leave it out for commands that don't act on a character. Replies come back one JSON object each:
-
-```json
 { "text": "Invalid target for this command!", "type": "error" }
 ```
 
-`type` is `info` or `error`.
+A command can reply several times or not at all. Most commands send nothing when they succeed.
 
-A minimal sender in PowerShell:
+## Running a command
 
-```powershell
-$none   = [System.Threading.CancellationToken]::None
-$socket = [System.Net.WebSockets.ClientWebSocket]::new()
-$socket.ConnectAsync([Uri]'ws://localhost:5000/ws/commands', $none).Wait()
+1. The socket reads a message and queues its command.
+2. The world thread runs queued commands at the end of each update, so a console command never races a packet handler or a map update.
+3. The command line is split on single spaces. The first word picks the category, and the rest go to the command as parameters.
+4. If `character` was set, the name is looked up among online players at that moment, ignoring case. An empty or whitespace name counts as none.
+5. A command whose category acts on a character fails with "Invalid target for this command!" when no online character was found.
 
-$json  = @{ message = 'achievement grant 1385'; character = 'Test Subject' } | ConvertTo-Json -Compress
-$bytes = [System.Text.Encoding]::UTF8.GetBytes($json)
-$socket.SendAsync([ArraySegment[byte]]::new($bytes), 'Text', $true, $none).Wait()
+## Permissions
 
-# the server's read loop only ends on a close frame
-$socket.CloseOutputAsync('NormalClosure', 'done', $none).Wait()
-$socket.Dispose()
-```
+Every console command runs with the permissions of the `WebSocket` role. The role is seeded to hold every permission it isn't explicitly denied, and a fresh database denies it none. The console asks for no login.
 
-To read replies, keep a `ReceiveAsync` going on the same socket before you close it. A command still runs if you close straight away; its reply just has nowhere to go.
+## Categories that act on a character
 
-## Where it lives
+Every command in these categories needs a character and fails without one:
 
-| Piece | Location |
+| Category | Manages |
+|---|---|
+| `achievement` | Achievements |
+| `character` | XP, level and saving |
+| `door` | Doors in range |
+| `entitlement` | Account and character entitlements |
+| `entity` | The target entity's display, properties and threat |
+| `generic` | Generic unlocks for the account |
+| `guild` | Registering and joining guilds |
+| `house` | Housing decor and residence teleports |
+| `item` | Inventory |
+| `map` | The current map instance |
+| `movement`, `move` | Spline and generator movement |
+| `path` | Paths and path XP |
+| `pet` | Pet flair |
+| `quest` | Quests and objectives |
+| `rbac` | The account's roles and permissions |
+| `rep`, `reputation` | Reputation |
+| `story` | Story panels and communicator windows |
+| `teleport`, `port`, `tele` | Teleports |
+| `title` | Titles |
+
+A few commands in other categories need one too: `ban account player`, `currency account add`, `currency character add`, `spell add`, `spell cast` and `spell resetcooldown`.
+
+## Replies
+
+| Text | Type | Cause |
+|---|---|---|
+| Unable to invoke command, it's either an invalid command or you don't have permission to access it! | `error` | No such command, or no permission. The two read the same on purpose |
+| Invalid parameters supplied to command, see help for more information! | `error` | A parameter is missing or doesn't convert |
+| Invalid context for this command! | `error` | The command can't run from this context |
+| Invalid target for this command! | `error` | The command acts on a character, and none was found |
+
+## Where the code lives
+
+| Piece | Path |
 |---|---|
 | The page | `Source/NexusForever.WorldServer/wwwroot/console.html` |
 | The socket endpoint | `Source/NexusForever.WorldServer/Web/Middleware/WebSocketController.cs` |
-| How a console command finds its character | `Source/NexusForever.WorldServer/Command/Context/WebSocketCommandContext.cs` |
-
-Every console command runs with the permissions of the `WebSocket` role. The role is seeded to hold every permission it isn't explicitly denied, and a fresh database denies it none.
+| The command context, permissions and character lookup | `Source/NexusForever.WorldServer/Command/Context/WebSocketCommandContext.cs` |
+| Queueing and parsing | `Source/NexusForever.WorldServer/Command/CommandManager.cs` |
+| Command categories | `Source/NexusForever.WorldServer/Command/Handler/` |
