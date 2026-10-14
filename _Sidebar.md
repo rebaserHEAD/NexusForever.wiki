@@ -34,6 +34,7 @@
 **Design**
 
 - [Roadmap](Roadmap)
+- [Trading design](Trading-design)
 
 **About this wiki**
 

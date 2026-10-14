@@ -69,6 +69,7 @@ Facts to look up.
 What we intend to build.
 
 - [Roadmap](Roadmap) - what we build next on open ground, and what we leave to upstream.
+- [Trading design](Trading-design) - player-to-player trading: built, not yet run. Echoed offers, re-checked items, one transaction for both characters.
 
 ## About
 
