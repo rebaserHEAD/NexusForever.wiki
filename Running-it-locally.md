@@ -83,11 +83,14 @@ Each server reads a JSON config from the folder its executable runs in, and only
 | `NexusForever.Server.Character` | `CharacterServer.json` |
 | `NexusForever.Aspire.Database.Migrations` | `AspireMigrations.json` |
 
-Leave the network, database and broker settings alone: the host's environment variables win over the JSON. Then set these, with absolute paths, since a relative one depends on the folder each process starts in:
+Leave the network, database and broker settings alone: the host's environment variables win over the JSON. Then set these, with absolute paths. A relative path resolves against each server's own output folder, and your extracted folders aren't there:
 
-- **Table paths.** In `WorldServer.json`, `ChatServer.json` and `FriendshipServer.json`, set `GameTable:GameTablePath` to your `tbl` folder, and give each of the three its own `GameTable:Cache:CachePath`.
+- **Table paths.** In `WorldServer.json`, `ChatServer.json` and `FriendshipServer.json`, set `GameTable:GameTablePath` to your `tbl` folder.
 - **Map path.** In `WorldServer.json`, set `Realm:Map:MapPath` to your `map` folder.
 - **World database.** In `AspireMigrations.json`, set `WorldDatabase:Path` to your clone of the world database.
+
+> [!NOTE]
+> The `GameTable:Cache` keys in the example configs do nothing at the moment. The table cache they configure exists in the code but nothing calls it.
 
 ## Run
 
